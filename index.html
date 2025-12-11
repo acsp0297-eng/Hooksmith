@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>HOOKSMITH — Neo-Brutal Hook Generator (White/Yellow/Blue/Black)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue: #0b57d0;
+    --yellow: #ffd700;
+    --black: #000000;
+    --white: #ffffff;
+    --bg: #f7f9fb;
+    --radius: 6px;
+    --ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+    --mono: "JetBrains Mono", monospace;
+  }
+
+  /* Reset + base */
+  *{box-sizing:border-box}
+  html,body{height:100%; margin:0; font-family:var(--ui); -webkit-font-smoothing:antialiased;}
+  body{background:var(--bg); color:var(--black); padding:20px;}
+  .wrap{max-width:1100px; margin:0 auto;}
+
+  /* Header */
+  header{display:flex; gap:16px; align-items:center; justify-content:space-between; margin-bottom:18px;}
+  .brand{display:flex; gap:12px; align-items:center;}
+  .logo{
+    width:72px; height:72px; background:var(--blue); color:var(--white); display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-family:var(--mono); font-size:20px; border:5px solid var(--black);
+    box-shadow:8px 8px 0 var(--black); border-radius:0;
+  }
+  h1{margin:0; font-size:20px; font-weight:800; letter-spacing:-0.4px;}
+  p.lead{margin:0; color:#222; font-size:13px;}
+
+  .controls{display:flex; gap:12px; align-items:center;}
+  .pill{background:var(--yellow); color:var(--black); padding:8px 12px; font-weight:800; border:4px solid var(--black); border-radius:0; font-size:12px;}
+
+  /* Layout */
+  .form{display:grid; grid-template-columns:1fr 320px; gap:14px;}
+  .panel{background:var(--white); border:6px solid var(--black); padding:18px; border-radius:0; box-shadow:8px 8px 0 var(--blue);}
+
+  /* Controls */
+  label{display:block; font-weight:800; font-size:13px; margin-bottom:8px; color:var(--blue);}
+  input[type="text"], select{width:100%; padding:12px; border:4px solid var(--black); border-radius:0; font-size:14px; font-weight:600; background:var(--white);}
+  .tone-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;}
+  .tone{padding:10px 12px; border:4px solid var(--black); background:var(--white); font-weight:800; cursor:pointer;}
+  .tone.active{background:var(--blue); color:var(--white); box-shadow:4px 4px 0 var(--black);}
+
+  .len-row{display:flex; gap:8px; margin-top:6px;}
+  .len{padding:8px 10px; border:4px solid var(--black); background:var(--white); font-weight:800; cursor:pointer;}
+  .len.active{background:var(--yellow); color:var(--black); box-shadow:4px 4px 0 var(--black);}
+
+  .cta-row{display:flex; gap:10px; margin-top:12px;}
+  .btn{flex:1; padding:14px; border:4px solid var(--black); font-weight:900; cursor:pointer; border-radius:0; font-size:14px;}
+  .btn.blue{background:var(--blue); color:var(--white);}
+  .btn.yellow{background:var(--yellow); color:var(--black);}
+  .btn.ghost{background:var(--white); color:var(--black);}
+
+  .quick-actions{display:flex; gap:8px; margin-top:10px;}
+  .btn-small{padding:10px 12px; border:4px solid var(--black); background:var(--white); font-weight:800; cursor:pointer;}
+
+  /* Results panel */
+  .results-wrap{display:flex; flex-direction:column; gap:12px;}
+  .results-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin-top:6px;}
+  .hook-card{
+    border:6px solid var(--black); padding:14px; background:var(--white); min-height:86px; display:flex; flex-direction:column; justify-content:space-between;
+    position:relative;
+  }
+  .hook-text{font-size:16px; font-weight:900; color:var(--black); line-height:1.15; margin-bottom:8px;}
+  .meta{font-size:12px; font-weight:800; color:var(--blue);}
+  .hook-actions{display:flex; gap:8px; align-items:center; margin-top:8px;}
+  .btn-action{padding:8px 10px; border:4px solid var(--black); background:var(--white); font-weight:800; cursor:pointer;}
+
+  .footer{margin-top:12px; font-size:13px; color:#222; display:flex; justify-content:space-between; align-items:center; gap:12px;}
+  .small-muted{font-size:12px; color:#444;}
+
+  /* Utilities */
+  .row{display:flex; gap:8px; align-items:center;}
+  .hidden{display:none}
+
+  /* Responsive */
+  @media (max-width:860px){
+    .form{grid-template-columns:1fr;}
+    header{flex-direction:column; align-items:flex-start; gap:12px;}
+    .logo{width:56px;height:56px}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">HOOK</div>
+        <div>
+          <h1>HOOKSMITH — Neo-Brutal Hook Generator</h1>
+          <p class="lead">White / Yellow / Blue / Black — brutal, fast, copy-ready hooks for any platform.</p>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="pill">NEO-BRUTAL</div>
+      </div>
+    </header>
+
+    <div class="form">
+      <!-- LEFT: controls -->
+      <div class="panel" aria-labelledby="controlsTitle">
+        <div id="controlsTitle" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div style="font-weight:900;color:var(--blue)">Forge Controls</div>
+          <div style="font-size:12px;color:#333">Instant output • local</div>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <label for="topic">Topic / Keyword</label>
+          <input id="topic" placeholder="e.g. AI side hustle, keto recipes, crypto scams" />
+        </div>
+
+        <div style="margin-bottom:12px">
+          <label for="platform">Platform</label>
+          <select id="platform" style="appearance:none;">
+            <option>Any</option>
+            <option>TikTok / Reels</option>
+            <option>YouTube Shorts</option>
+            <option>Instagram Feed</option>
+            <option>Twitter / X</option>
+            <option>Email subject</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom:8px">
+          <label>Tone</label>
+          <div class="tone-row" id="tones">
+            <div class="tone active" data-tone="Curious">Curious</div>
+            <div class="tone" data-tone="Outrageous">Outrageous</div>
+            <div class="tone" data-tone="Empathy">Empathy</div>
+            <div class="tone" data-tone="Tutorial">Tutorial</div>
+            <div class="tone" data-tone="Shock">Shock</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px">
+          <label>Length</label>
+          <div class="len-row">
+            <div class="len active" data-len="short">Short</div>
+            <div class="len" data-len="medium">Medium</div>
+            <div class="len" data-len="long">Long</div>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <button id="forge" class="btn blue">FORGE</button>
+          <button id="generate30" class="btn yellow">GEN 30</button>
+        </div>
+
+        <div class="quick-actions" style="margin-top:12px">
+          <button id="gen5" class="btn-small">Gen 5</button>
+          <button id="gen15" class="btn-small">Gen 15</button>
+          <button id="copyAll" class="btn-small">Copy All</button>
+          <button id="downloadCsv" class="btn-small">Download CSV</button>
+        </div>
+
+        <div style="margin-top:12px" class="small-muted">Favorites saved locally. Tip: favorite 6 hooks, test variations.</div>
+      </div>
+
+      <!-- RIGHT: output -->
+      <div class="panel results-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:900;color:var(--blue)">Results</div>
+          <div style="font-size:12px;color:#333" id="resultsCount">0 hooks</div>
+        </div>
+
+        <div id="results" class="results-grid" aria-live="polite" style="margin-top:10px"></div>
+
+        <div class="footer">
+          <div class="small-muted">Tip: Use Gen 30 to batch-test. Variants create micro-differences.</div>
+          <div class="row">
+            <button id="showFavs" class="btn-small">View Favorites</button>
+            <button id="clearAll" class="btn-small">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ====== Hooksmith logic (local, deterministic templates) ====== */
+
+const templates = [
+  "What nobody tells you about {{topic}}…",
+  "I tried {{topic}} for 30 days — here’s what happened.",
+  "Stop doing this with {{topic}} if you want results.",
+  "How I turned {{topic}} into a daily win.",
+  "The ugly truth about {{topic}} (and how to fix it).",
+  "If you do one thing about {{topic}}, do this.",
+  "They laughed when I tried {{topic}} — until...",
+  "Why {{topic}} is the last thing people think to try.",
+  "The 3-step shortcut for insane {{topic}} gains.",
+  "I bet you CAN'T do this with {{topic}}.",
+  "Before you try {{topic}} — read this.",
+  "The tiny change that doubled my {{topic}} output.",
+  "People pay $1000 for this {{topic}} trick.",
+  "You’re wasting time on {{topic}} — try this instead.",
+  "What experts hide about {{topic}}.",
+  "One hack for instant {{topic}} improvement.",
+  "I failed at {{topic}} until I learned this.",
+  "Think you know {{topic}}? Think again.",
+  "The secret most creators use for better {{topic}}.",
+  "How to get results in 7 days using {{topic}}.",
+  "The worst advice about {{topic}} (and why).",
+  "Do this first if {{topic}} feels impossible.",
+  "The counterintuitive rule that changed my {{topic}}.",
+  "Stop obsessing — start doing this about {{topic}}.",
+  "A beginner's mistake with {{topic}} everyone makes.",
+  "The real metric that matters for {{topic}}.",
+  "I asked 100 people about {{topic}} — here's the truth.",
+  "One minute trick: improve your {{topic}} right now.",
+  "Why the 'obvious' method for {{topic}} is broken.",
+  "How to turn {{topic}} into a sellable system."
+];
+
+const rnd = arr => arr[Math.floor(Math.random()*arr.length)];
+
+let lastTone = 'Curious';
+let lastLen = 'short';
+
+const toneMods = {
+  Curious: {pre:"What if",post:"?"},
+  Outrageous: {pre:"Unpopular opinion:",post:"."},
+  Empathy: {pre:"If you feel stuck with",post:", this helps."},
+  Tutorial: {pre:"Step-by-step:",post:"."},
+  Shock: {pre:"Warning:",post:"!"}
+};
+
+function trimByLength(text,len){
+  if(len==='long') return text;
+  const words = text.split(/\s+/);
+  if(len==='short') return words.slice(0,6).join(' ') + (words.length>6 ? '…' : '');
+  if(len==='medium') return words.slice(0,10).join(' ') + (words.length>10 ? '…' : '');
+  return text;
+}
+
+function polish(text){
+  text = text.replace(/\s+/g,' ').trim();
+  if(!/[.!?…]$/.test(text)) text = text + '.';
+  return text;
+}
+
+function generateOne(topic, tone, len){
+  topic = (topic || 'this topic').trim();
+  let t = rnd(templates);
+  t = t.replace(/{{topic}}/g, topic);
+  const mod = toneMods[tone] || {pre:"",post:""};
+  let out = t;
+  if(Math.random() < 0.6) out = mod.pre + ' ' + out;
+  if(Math.random() < 0.35) out = out + (mod.post || '');
+  out = trimByLength(out, len);
+  out = polish(out);
+  return out;
+}
+
+function createCard(text, i){
+  const card = document.createElement('div');
+  card.className = 'hook-card';
+  card.dataset.idx = i;
+
+  const hookText = document.createElement('div');
+  hookText.className = 'hook-text';
+  hookText.textContent = text;
+
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  meta.textContent = `${lastTone} • ${document.getElementById('platform').value || 'Any'}`;
+
+  const actions = document.createElement('div');
+  actions.className = 'hook-actions';
+
+  const copyBtn = document.createElement('button');
+  copyBtn.className = 'btn-action';
+  copyBtn.textContent = 'Copy';
+  copyBtn.onclick = async () => {
+    await navigator.clipboard.writeText(text);
+    copyBtn.textContent = 'Copied';
+    setTimeout(()=>{ copyBtn.textContent = 'Copy'; },1200);
+  };
+
+  const varBtn = document.createElement('button');
+  varBtn.className = 'btn-action';
+  varBtn.textContent = 'Variant';
+  varBtn.onclick = () => {
+    const v = generateOne(document.getElementById('topic').value||'this', lastTone, lastLen);
+    hookText.textContent = v;
+  };
+
+  const favBtn = document.createElement('button');
+  favBtn.className = 'btn-action';
+  favBtn.textContent = '★';
+  favBtn.onclick = () => {
+    const favs = JSON.parse(localStorage.getItem('hooksmith_favs')||'[]');
+    favs.push({text, tone:lastTone, platform:document.getElementById('platform').value||'Any', ts:new Date().toISOString()});
+    localStorage.setItem('hooksmith_favs', JSON.stringify(favs));
+    favBtn.textContent = '✓';
+    setTimeout(()=>{ favBtn.textContent = '★'; },1000);
+  };
+
+  actions.appendChild(copyBtn);
+  actions.appendChild(varBtn);
+  actions.appendChild(favBtn);
+
+  card.appendChild(hookText);
+  card.appendChild(meta);
+  card.appendChild(actions);
+
+  return card;
+}
+
+function generateN(n){
+  const topic = document.getElementById('topic').value || 'this';
+  const results = document.getElementById('results');
+  results.innerHTML = '';
+  for(let i=0;i<n;i++){
+    const h = generateOne(topic, lastTone, lastLen);
+    results.appendChild(createCard(h,i));
+  }
+  document.getElementById('resultsCount').textContent = `${n} hooks`;
+}
+
+document.querySelectorAll('.tone').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    document.querySelectorAll('.tone').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    lastTone = t.dataset.tone;
+  });
+});
+
+document.querySelectorAll('.len').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('.len').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    lastLen = b.dataset.len;
+  });
+});
+
+document.getElementById('forge').addEventListener('click', ()=> generateN(5));
+document.getElementById('gen5').addEventListener('click', ()=> generateN(5));
+document.getElementById('gen15').addEventListener('click', ()=> generateN(15));
+document.getElementById('generate30').addEventListener('click', ()=> generateN(30));
+
+document.getElementById('copyAll').addEventListener('click', async ()=>{
+  const texts = Array.from(document.querySelectorAll('.hook-text')).map(n=>n.textContent);
+  if(texts.length===0){ alert('No hooks yet — generate first.'); return; }
+  await navigator.clipboard.writeText(texts.join('\n'));
+  alert('All hooks copied ✅');
+});
+
+document.getElementById('downloadCsv').addEventListener('click', ()=>{
+  const rows = Array.from(document.querySelectorAll('.hook-text')).map(n=>{
+    const t = n.textContent.replace(/"/g,'""');
+    return `"${t}"`;
+  });
+  if(rows.length===0){ alert('No hooks to export — generate first.'); return; }
+  const csv = 'hook\\n' + rows.join('\\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'hooks.csv'; a.click(); URL.revokeObjectURL(url);
+});
+
+document.getElementById('showFavs').addEventListener('click', ()=>{
+  const favs = JSON.parse(localStorage.getItem('hooksmith_favs')||'[]');
+  if(favs.length===0){ alert('No favorites yet. Star some hooks.'); return; }
+  const results = document.getElementById('results');
+  results.innerHTML = '';
+  favs.slice().reverse().forEach((f,i)=>{
+    const card = createCard(f.text, i);
+    results.appendChild(card);
+  });
+  document.getElementById('resultsCount').textContent = `${favs.length} favorites`;
+});
+
+document.getElementById('clearAll').addEventListener('click', ()=>{
+  if(!confirm('Clear generated hooks from screen?')) return;
+  document.getElementById('results').innerHTML = '';
+  document.getElementById('resultsCount').textContent = '0 hooks';
+});
+
+/* seed */
+window.addEventListener('load', ()=>{
+  document.getElementById('topic').value = 'AI side hustle';
+  generateN(6);
+});
+</script>
+</body>
+</html>
